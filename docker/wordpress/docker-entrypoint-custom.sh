@@ -82,7 +82,6 @@ install_plugin_if_not_exists reading-time-wp
 install_plugin_from_git https://github.com/valu-digital/wp-graphql-polylang.git wp-graphql-polylang
 install_plugin_from_git https://github.com/valu-digital/wp-graphql-offset-pagination.git wp-graphql-offset-pagination
 install_plugin_from_git https://github.com/m-muhsin/wp-graphql-reading-time wp-graphql-reading-time
-install_plugin_from_git https://github.com/wp-graphql/wp-graphql-jwt-authentication wp-graphql-jwt-authentication
 
 echo "✅ Plugins prontos!"
 
