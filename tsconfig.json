@@ -8,6 +8,18 @@
     },
     {
       "path": "./apps/web"
+    },
+    {
+      "path": "./apps/server-e2e"
+    },
+    {
+      "path": "./apps/server"
+    },
+    {
+      "path": "./libs/auth"
+    },
+    {
+      "path": "./libs/database"
     }
   ]
 }
