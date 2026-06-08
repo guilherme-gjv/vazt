@@ -1,0 +1,22 @@
+name: Setup
+description: Install Node and PNPM
+inputs:
+  node-version:
+    description: >
+      Node version to install. Defaults to 24.11.1 (the version main CI runs
+      on). The Plasmo extension build overrides this to 20.x because Plasmo
+      0.90.5 pins @parcel/core@2.9.3, whose native bindings segfault on Node 24.
+    required: false
+    default: 24.11.1
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+      name: Install pnpm
+      with:
+        run_install: false
+    - name: Setup Node.js with pnpm cache
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: 'pnpm'

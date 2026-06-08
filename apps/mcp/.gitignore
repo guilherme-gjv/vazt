@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.template
+.docker/
+*.tmp
+*.temp
+*.log
+.DS_Store
+.idea/

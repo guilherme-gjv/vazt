@@ -1,0 +1,11 @@
+name: 'build-apps'
+description: 'Build nx apps'
+runs:
+  using: composite
+  steps:
+    - name: Build NX apps
+      run: pnpm predeploy
+      shell: bash
+      env:
+        NX_TUI: false
+        NX_CLOUD: false

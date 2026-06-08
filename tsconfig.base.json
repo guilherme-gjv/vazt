@@ -6,8 +6,8 @@
     "importHelpers": true,
     "isolatedModules": true,
     "lib": ["es2022"],
-    "module": "esnext",
-    "moduleResolution": "bundler",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "noEmitOnError": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
@@ -16,6 +16,15 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "es2022",
-    "customConditions": ["@desafio/source"]
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "customConditions": ["@desafiov3/source"],
+    "baseUrl": ".",
+    "paths": {
+      "@desafiov3/database": ["libs/database/src/index.ts"],
+      "@desafiov3/auth": ["libs/auth/src/index.ts"],
+      "@desafiov3/user": ["libs/user/src/index.ts"],
+      "@desafiov3/ai": ["libs/ai/src/index.ts"]
+    }
   }
 }

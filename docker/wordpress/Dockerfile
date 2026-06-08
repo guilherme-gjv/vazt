@@ -15,8 +15,12 @@ RUN a2enmod rewrite
 RUN curl -o /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
   && chmod +x /usr/local/bin/wp
 
+# Copiar wp-content (plugins, themes, etc)
+COPY wordpress/wp-content/plugins/custom-wp-graphql-acf /tmp/plugins/custom-wp-graphql-acf
+RUN chown -R www-data:www-data /var/www/html/wp-content
+
 # Script de inicialização
-COPY docker-entrypoint-custom.sh /usr/local/bin/
+COPY docker/wordpress/docker-entrypoint-custom.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/docker-entrypoint-custom.sh
 
 ENTRYPOINT ["docker-entrypoint-custom.sh"]

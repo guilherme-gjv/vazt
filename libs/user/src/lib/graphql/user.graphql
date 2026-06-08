@@ -1,0 +1,57 @@
+extend schema
+  @link(
+    url: "https://specs.apollo.dev/federation/v2.3"
+    import: ["@key", "@shareable", "@external", "@requires"]
+  )
+
+# user
+
+type User @key(fields: "id") {
+  id: ID! @shareable
+  name: String! @shareable
+  email: String! @shareable
+  emailVerified: Boolean @shareable
+  image: String @shareable
+  createdAt: DateTime! @shareable
+  updatedAt: DateTime @shareable
+
+  posts: UserToPostConnection @shareable
+}
+
+type UserToPostConnection @shareable {
+  edges: [UserToPostConnectionEdge!]!
+  nodes: [Post!]!
+  pageInfo: UserToPostConnectionPageInfo! @shareable
+}
+
+type UserToPostConnectionPageInfo @shareable {
+  endCursor: String
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  offsetPagination: OffsetPaginationPageInfo
+  startCursor: String
+}
+
+type OffsetPaginationPageInfo @shareable {
+  hasMore: Boolean
+  hasPrevious: Boolean
+  total: Int
+}
+
+type UserToPostConnectionEdge @shareable {
+  cursor: String
+  node: Post!
+}
+
+# post
+type Post @key(fields: "databaseId") {
+  databaseId: Int! @shareable
+  saveduserid: ID @external
+  user: User @shareable @requires(fields: "saveduserid")
+}
+
+type Query {
+  user(id: ID!): User @shareable
+}
+
+scalar DateTime

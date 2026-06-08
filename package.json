@@ -1,29 +1,85 @@
 {
-  "name": "@desafio/source",
+  "name": "@desafiov3/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "db:migration:generate": "mikro-orm migration:create --config=libs/database",
+    "db:migration:up": "mikro-orm migration:up --config=libs/database",
+    "dev": "nx run-many -t serve",
+    "build": "nx run-many -t build",
+    "lint": "nx run-many -t lint",
+    "predeploy": "nx run root:pre-deploy-sst --parallel",
+    "migrate": "node apps/migrator/dist/main.js",
+    "sst:dev": "sst dev",
+    "sst:deploy": "sst deploy --stage develop",
+    "sst:diff": "sst diff --stage develop",
+    "sst:remove": "sst remove"
+  },
   "private": true,
+  "nx": {
+    "name": "root",
+    "implicitDependencies": [
+      "@desafiov3/gateway",
+      "@desafiov3/web",
+      "@desafiov3/user-federation",
+      "migrator"
+    ],
+    "targets": {
+      "pre-deploy-sst": {
+        "executor": "nx:run-commands",
+        "dependsOn": [
+          "^prune"
+        ],
+        "options": {
+          "command": "echo 'Predeploy complete'",
+          "forwardAllArgs": true
+        }
+      }
+    }
+  },
   "dependencies": {
+    "@langchain/anthropic": "^1.3.29",
+    "@langchain/mcp-adapters": "^1.1.3",
+    "@mikro-orm/cli": "^7.0.5",
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/jwt": "^11.0.2",
+    "@nestjs/platform-express": "^11.0.0",
+    "axios": "^1.6.0",
+    "langchain": "^1.4.0",
     "next": "~16.1.6",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "reflect-metadata": "^0.1.13",
+    "rxjs": "^7.8.0",
+    "sst": "4.13.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.8.0",
+    "@nestjs/schematics": "^11.0.0",
+    "@nestjs/testing": "^11.0.0",
     "@next/eslint-plugin-next": "^16.1.6",
-    "@nx/devkit": "22.6.5",
-    "@nx/eslint": "22.6.5",
-    "@nx/eslint-plugin": "22.6.5",
-    "@nx/js": "22.6.5",
-    "@nx/next": "22.6.5",
-    "@nx/playwright": "22.6.5",
-    "@nx/workspace": "22.6.5",
-    "@playwright/test": "^1.36.0",
+    "@nx/docker": "22.7.0",
+    "@nx/eslint": "22.7.0",
+    "@nx/eslint-plugin": "22.7.0",
+    "@nx/js": "22.7.1",
+    "@nx/nest": "22.7.0",
+    "@nx/next": "^22.7.1",
+    "@nx/node": "22.7.0",
+    "@nx/rspack": "22.7.0",
+    "@nx/web": "22.7.0",
+    "@nx/webpack": "22.7.0",
+    "@nx/workspace": "22.7.0",
+    "@rspack/cli": "1.6.8",
+    "@rspack/core": "1.6.8",
+    "@rspack/dev-server": "^1.1.4",
+    "@rspack/plugin-react-refresh": "^1.0.0",
     "@swc-node/register": "~1.11.1",
     "@swc/cli": "~0.8.0",
     "@swc/core": "~1.15.5",
     "@swc/helpers": "~0.5.18",
+    "@types/aws-lambda": "8.10.161",
+    "@types/node": "20.19.9",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "autoprefixer": "10.4.13",
@@ -32,15 +88,34 @@
     "eslint-config-prettier": "^10.0.0",
     "eslint-plugin-import": "2.31.0",
     "eslint-plugin-jsx-a11y": "6.10.1",
-    "eslint-plugin-playwright": "^1.6.2",
     "eslint-plugin-react": "7.35.0",
     "eslint-plugin-react-hooks": "5.0.0",
-    "nx": "22.6.5",
+    "nx": "22.7.0",
     "postcss": "8.4.38",
     "prettier": "~3.6.2",
+    "react-refresh": "~0.14.0",
     "tailwindcss": "3.4.3",
+    "ts-morph": "^28.0.0",
     "tslib": "^2.3.0",
     "typescript": "~5.9.2",
-    "typescript-eslint": "^8.40.0"
-  }
+    "typescript-eslint": "^8.40.0",
+    "webpack-cli": "^5.1.4"
+  },
+  "workspaces": [
+    "apps/*",
+    "libs/*"
+  ],
+  "patchedDependencies": {
+    "@nestjs/mapped-types@2.1.0": "patches/@nestjs__mapped-types@2.1.0.patch",
+    "@thallesp/nestjs-better-auth@2.6.0": "patches/@thallesp__nestjs-better-auth@2.6.0.patch"
+  },
+  "overrides": {
+    "graphql": "^16.14.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "graphql": "^16.14.0"
+    }
+  },
+  "packageManager": "pnpm@10.8.0+sha512.0e82714d1b5b43c74610193cb20734897c1d00de89d0e18420aebc5977fa13d780a9cb05734624e81ebd81cc876cd464794850641c48b9544326b5622ca29971"
 }

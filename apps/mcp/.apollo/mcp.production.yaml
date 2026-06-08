@@ -1,0 +1,42 @@
+overrides:
+  mutation_mode: all
+
+operations:
+  source: local
+  paths: [/operations]
+
+introspection:
+  introspect:
+    enabled: false
+  search:
+    enabled: true
+  execute:
+    enabled: true
+  validate:
+    enabled: true
+
+transport:
+  type: streamable_http
+  address: 0.0.0.0
+  port: 8000
+  host_validation:
+    enabled: false
+  auth:
+    resource: https://mcp.juncosoft.com/mcp
+    servers:
+      - https://gateway.juncosoft.com
+    audiences:
+      - https://mcp.juncosoft.com/mcp
+    scopes:
+      - read
+      - write
+health_check:
+  enabled: true
+  path: /health
+  readiness:
+    allowed: 50
+    interval:
+      sampling: 10s
+      unready: 30s
+
+endpoint: 'https://gateway.juncosoft.com/graphql'

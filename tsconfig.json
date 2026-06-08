@@ -4,10 +4,28 @@
   "files": [],
   "references": [
     {
-      "path": "./apps/web-e2e"
+      "path": "./apps/gateway"
+    },
+    {
+      "path": "./apps/user-federation"
+    },
+    {
+      "path": "./libs/auth"
+    },
+    {
+      "path": "./libs/database"
+    },
+    {
+      "path": "./libs/user"
+    },
+    {
+      "path": "./apps/migrator"
     },
     {
       "path": "./apps/web"
+    },
+    {
+      "path": "./libs/ai"
     }
   ]
 }

@@ -1,4 +1,7 @@
 packages:
-  - "apps/*"
+  - apps/*
+  - libs/*
+  - tools/*
 
-autoInstallPeers: true
+patchedDependencies:
+  '@thallesp/nestjs-better-auth@2.6.0': patches/@thallesp__nestjs-better-auth@2.6.0.patch

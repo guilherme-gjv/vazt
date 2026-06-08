@@ -1,0 +1,21 @@
+diff --git a/dist/index.mjs b/dist/index.mjs
+index 43b8b7241bef6cadbc5a5bc8cb8394bf77e5ddfa..841ed05705eee43659fcf0a633e9a7435290d054 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -2,6 +2,7 @@ import { createParamDecorator, SetMetadata, ConfigurableModuleBuilder, Inject, I
+ import { Reflector, DiscoveryModule, ApplicationConfig, DiscoveryService, MetadataScanner, HttpAdapterHost, APP_GUARD } from '@nestjs/core';
+ import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
+ import { createAuthMiddleware } from 'better-auth/api';
++import * as express from 'express';
+ import { createRequire } from 'node:module';
+ import { normalizePath } from '@nestjs/common/utils/shared.utils.js';
+ import { mapToExcludeRoute } from '@nestjs/core/middleware/utils.js';
+@@ -602,7 +603,7 @@ const rawBodyParser = (req, _res, buffer) => {
+   return true;
+ };
+ function getExpressBodyParser() {
+-  return require$1("express");
++  return express;
+ }
+ function resolveBodyParserOptions(options = {}) {
+   const bodyParserEnabledByDefault = !options.disableBodyParser;

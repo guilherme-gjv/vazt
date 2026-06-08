@@ -1,0 +1,23 @@
+query myPosts {
+  me {
+    posts {
+      nodes {
+        databaseId
+        title
+        date
+        status
+        excerpt
+        slug
+        categories {
+          nodes {
+            name
+          }
+        }
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+}

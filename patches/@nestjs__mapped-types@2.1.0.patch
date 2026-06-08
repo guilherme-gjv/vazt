@@ -1,0 +1,21 @@
+    diff --git a/dist/type-helpers.utils.js b/dist/type-helpers.utils.js
+index 022378a66b9dcdf6cd2f29b207566b3602818240..9ed5907250168ce123fcdd9a7348d5763baa903a 100644
+--- a/dist/type-helpers.utils.js
++++ b/dist/type-helpers.utils.js
+@@ -74,10 +74,14 @@ function inheritTransformationMetadata(parentClass, targetClass, isPropertyInher
+ function inheritTransformerMetadata(key, parentClass, targetClass, isPropertyInherited, stackDecorators = true) {
+     let classTransformer;
+     try {
+-        classTransformer = require('class-transformer/cjs/storage');
++        classTransformer = require('class-transformer/esm5/storage');
+     }
+     catch {
+-        classTransformer = require('class-transformer/storage');
++        try{
++          classTransformer = require('class-transformer/cjs/storage');
++        } catch {
++          classTransformer = require('class-transformer/storage');
++        }
+     }
+     const metadataStorage = classTransformer.defaultMetadataStorage;
+     while (parentClass && parentClass !== Object) {

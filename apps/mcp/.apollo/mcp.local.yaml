@@ -1,0 +1,52 @@
+overrides:
+  mutation_mode: all
+
+operations:
+  source: local
+  paths: [/operations]
+
+introspection:
+  introspect:
+    enabled: true
+
+  search:
+    enabled: true
+
+  execute:
+    enabled: true
+
+  validate:
+    enabled: true
+
+transport:
+  type: streamable_http
+  port: 8000
+  auth:
+    # OAuth / OIDC issuer
+    resource: http://localhost:8000/mcp
+    # Resource identifier do MCP Server
+
+    # temporariamente desabilita validação de audience
+    servers:
+      - http://localhost:3333
+    audiences:
+      - http://localhost:8000/mcp
+    scopes:
+      - read
+      - write
+    scope_mode: require_any
+
+health_check:
+  enabled: true
+  path: /health
+  readiness:
+    allowed: 50
+    interval:
+      sampling: 10s
+      unready: 30s
+
+endpoint: http://localhost:3333/graphql
+
+cors:
+  enabled: true
+  allow_any_origin: true

@@ -1,0 +1,12 @@
+federation_version: =2.10.0
+
+subgraphs:
+  users:
+    routing_url: ${env.USER_FEDERATIONS_GRAPHQL_URL}
+    schema:
+      subgraph_url: ${env.USER_FEDERATIONS_GRAPHQL_URL}
+
+  posts:
+    routing_url: ${env.POSTS_FEDERATIONS_GRAPHQL_URL}
+    schema:
+      subgraph_url: ${env.POSTS_FEDERATIONS_GRAPHQL_URL}

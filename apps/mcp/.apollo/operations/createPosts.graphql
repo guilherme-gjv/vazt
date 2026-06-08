@@ -1,0 +1,24 @@
+mutation createPosts(
+  $title: String
+  $content: String
+  $excerpt: String
+  $status: PostStatusEnum
+  $categories: PostCategoriesInput
+  $featuredImageId: ID
+) {
+  createPost(
+    input: {
+      title: $title
+      content: $content
+      excerpt: $excerpt
+      status: $status
+      categories: $categories
+      featuredImageId: $featuredImageId
+    }
+  ) {
+    post {
+      id
+      databaseId
+    }
+  }
+}

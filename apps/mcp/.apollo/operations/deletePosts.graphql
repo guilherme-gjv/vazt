@@ -1,0 +1,8 @@
+mutation deletePosts($id: ID!, $forceDelete: Boolean) {
+  deletePost(input: { id: $id, forceDelete: $forceDelete }) {
+    deletedId
+    post {
+      id
+    }
+  }
+}

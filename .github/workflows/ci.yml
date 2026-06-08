@@ -1,0 +1,76 @@
+name: CI
+permissions:
+  actions: read
+  contents: read
+  deployments: write
+on:
+  push:
+    branches:
+      - develop
+      - main
+      - staging
+concurrency:
+  group: deploy-${{ github.ref }}
+env:
+  AI_MCP_CLIENT_ID: ${{ secrets.AI_MCP_CLIENT_ID }}
+  AI_MCP_CLIENT_SECRET: ${{ secrets.AI_MCP_CLIENT_SECRET }}
+  APOLLO_KEY: ${{ secrets.APOLLO_KEY }}
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_DEFAULT_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_DEFAULT_ACCOUNT_ID }}
+  CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+  BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+  WP_APPLICATION_TOKEN: ${{ secrets.WP_APPLICATION_TOKEN }}
+  NODE_OPTIONS: '--max-old-space-size=4096' # Increases to 4GB
+  NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${{ secrets.BETTER_AUTH_SECRET }}
+  WP_DEFAULT_USER_PASSWORD: ${{ secrets.WP_DEFAULT_USER_PASSWORD }}
+  GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'develop' && 'dev' || github.ref_name ==
+      'main' && 'production' || github.ref_name == 'staging' && 'staging'}}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create .env file from vars context
+        run: |
+          echo "Creating .env file from GitHub vars..."
+          echo '${{ toJSON(vars) }}' | jq -r 'to_entries[] | "\(.key)=\(.value)"' > .env
+          echo ".env file created with $(wc -l < .env) variables"
+          echo "BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}" >> .env
+          echo "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY=${NEXT_SERVER_ACTIONS_ENCRYPTION_KEY}" >> .env
+          echo "WP_DEFAULT_USER_PASSWORD=${WP_DEFAULT_USER_PASSWORD}" >> .env
+          echo "GOOGLE_API_KEY=${GOOGLE_API_KEY}" >> .env
+          echo "AI_MCP_CLIENT_ID=${AI_MCP_CLIENT_ID}" >> .env
+          echo "WP_APPLICATION_TOKEN=${WP_APPLICATION_TOKEN}" >> .env
+          echo "AI_MCP_CLIENT_SECRET=${AI_MCP_CLIENT_SECRET}" >> .env
+          echo "APOLLO_KEY=${APOLLO_KEY}" >> .env
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v3
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Setup Project
+        uses: ./tools/github/setup
+
+      - name: Install Dependencies
+        uses: ./tools/github/install-deps
+
+      - name: Build NX apps
+        uses: ./tools/github/build-apps
+
+      - name: Deploy site and server with SST
+        uses: ./tools/github/deploy-sst
+        with:
+          stage:
+            ${{ github.ref_name == 'develop' && 'develop' || github.ref_name ==
+            'main' && 'production' || github.ref_name == 'staging' &&
+            'staging'}}
+
+      - name: Fix CI
+        run: pnpm exec nx fix-ci
+        if: always()

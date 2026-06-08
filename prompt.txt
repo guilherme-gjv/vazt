@@ -1,0 +1,130 @@
+# DesafioV3 - Comprehensive Project Context Guide for AI Assistants
+
+Hello fellow AI! This document is designed to give you a deep, immediate understanding of the `desafiov3` repository's architecture, tooling, and deployment strategy. This will help you provide accurate, context-aware assistance when discussing code, debugging, or planning features.
+
+## 1. High-Level Architecture Overview
+This is an **Nx-managed monorepo** using **pnpm** as the package manager. The backend is built with **NestJS**, heavily utilizing **GraphQL Federation** (Apollo Gateway + Subgraphs). The infrastructure is completely serverless, deployed on AWS using **SST (Ion)**.
+
+**Key Technologies:**
+- **Language:** TypeScript / Node.js (v22 target)
+- **Framework:** NestJS
+- **API:** GraphQL Federation (Apollo Gateway, Apollo Subgraph)
+- **Database ORM:** MikroORM (PostgreSQL/MySQL)
+- **Authentication:** `@thallesp/nestjs-better-auth`
+- **Build Tool:** Rspack (orchestrated via Nx)
+- **Infrastructure as Code (IaC):** SST (Ion) `sst.config.ts`
+
+---
+
+## 2. Monorepo Structure
+The codebase follows standard Nx conventions:
+- `/apps`: Contains the deployable applications.
+  - `gateway`: The central GraphQL API Gateway routing requests to subgraphs.
+  - `user-federation`: A GraphQL Subgraph service handling user-related domain logic.
+  - `web`: The frontend Next.js application.
+  - `migrator`: A script/app to execute MikroORM database migrations.
+- `/libs`: Contains shared business logic, database configuration, and modules.
+  - `auth`: Shared authentication logic.
+  - `database`: MikroORM configurations, entities, and migrations.
+  - `user`: User domain entities and shared logic.
+- `/infra`: SST Infrastructure configurations divided by providers (e.g., `aws/`).
+
+---
+
+## 3. Serverless Lambda & Deployment Strategy
+
+The deployment pipeline is highly optimized, moving away from Docker containers (ECS) to AWS Lambda functions for backend services.
+
+### How it Works (Build -> Deploy):
+1. **Rspack Build:** Each backend app (`gateway`, `user-federation`) is bundled using Rspack into its respective `dist` folder.
+2. **SST Packaging:** SST configuration (`infra/aws/gateway.ts`, `infra/aws/user.ts`) points directly to these pre-built `dist` directories.
+3. **Serverless Wrapper:** The NestJS applications are wrapped using `@vendia/serverless-express` inside a specific handler file.
+
+### Infrastructure Configuration (`infra/aws/`)
+SST handles provisioning AWS resources. Let's look at `infra/aws/gateway.ts` as an example:
+```typescript
+export const gatewayService = new sst.aws.Function('GatewayService', {
+  vpc,
+  url: true, // Enables AWS Lambda Function URLs
+  bundle: 'apps/gateway/dist', // Points directly to the pre-compiled Rspack output
+  handler: 'functions/lambda.handler', // The serverless-express entrypoint
+  link: [database],
+  environment: {
+    USER_SERVICE_URL: userService.url.apply((u) => `${u}/graphql`),
+    // ...
+  },
+  runtime: 'nodejs22.x',
+  architecture: 'arm64',
+});
+```
+**Important:** We use `bundle: 'apps/<app-name>/dist'` to bypass SST's default esbuild process, relying strictly on our Rspack output to prevent dependency and type definition conflicts.
+
+---
+
+## 4. Deep Dive: `apps/gateway` (and `apps/user-federation`)
+
+The backend applications follow a consistent structural pattern tailored for Rspack and Serverless execution.
+
+### `package.json`
+Nx is configured to use `@nx/rspack` instead of webpack or standard tsc.
+```json
+"targets": {
+  "build": {
+    "executor": "nx:run-commands",
+    "options": {
+      "command": "rspack build",
+      "args": ["--node-env=production"],
+      "cwd": "apps/gateway"
+    }
+  }
+}
+```
+
+### Build System: `rspack.config.js`
+Rspack is critical here for fast compilation. Key configurations include:
+- `target: 'node'`, `compiler: 'tsc'`
+- **External Dependencies:** Crucial for serverless environments. We aggressively externalize optional or problematic native dependencies (like `fastify`, `amqplib`, `mariadb`, `sqlite3`, `class-transformer/storage`) to prevent `MODULE_NOT_FOUND` errors at runtime.
+- **Output:** The compiled code is placed in `apps/gateway/dist`. The plugin uses `generatePackageJson: true` to create an optimized `package.json` in the `dist` folder, ensuring only necessary production dependencies are installed in the Lambda container.
+- **Assets:** GraphQL schema files and custom node binaries are treated as assets and copied directly to the `dist` directory.
+
+### The `dist/` Directory
+When `pnpm build` is run, `apps/gateway/dist/` contains:
+1. `main.js` (The bundled application logic)
+2. `functions/lambda.js` (The entry point for AWS Lambda)
+3. `package.json` (Stripped down to only production dependencies)
+4. Assets like `.graphql` files.
+
+### The Lambda Handler (`src/functions/lambda.ts`)
+Instead of a standard `app.listen(3000)`, the NestJS app is bootstrapped and passed to `serverless-express`:
+```javascript
+const { bootstrapHandler } = require('../server');
+let cachedServer;
+
+const handler = async (event, context) => {
+  if (!cachedServer) {
+    cachedServer = await bootstrapHandler(); // Bootstraps NestJS
+  }
+  return cachedServer(event, context);
+};
+module.exports = { handler };
+```
+
+---
+
+## 5. Working with the Project
+
+### Useful Commands
+- `pnpm install`: Install monorepo dependencies.
+- `pnpm dev`: Runs `nx run-many -t serve` for local development.
+- `pnpm build`: Runs `nx run-many -t build` to generate `dist` folders via Rspack.
+- `pnpm sst:dev`: Starts SST in local development mode (Live Lambda).
+- `pnpm sst:deploy`: Deploys the infrastructure to AWS (creates the Lambda URLs and VPCs).
+- `pnpm db:migration:generate`: Generates MikroORM migrations.
+
+### Common Debugging Context for AIs
+- **Missing Module Errors in Lambda:** If the deployed Lambda complains about `MODULE_NOT_FOUND`, the fix is usually adding the module to the `externalDependencies` array in `rspack.config.js`.
+- **GraphQL Schema Errors:** Ensure `.graphql` files are included in the `assets` array in the `NxAppRspackPlugin` configuration inside `rspack.config.js`.
+- **Dependency Injection Errors:** The project strictly uses NestJS CQRS and strict DI. Always check for missing `@Inject()` decorators or missing providers in `.module.ts` files.
+
+---
+**End of Guide.** You now possess the context needed to expertly navigate, modify, and troubleshoot the `desafiov3` architecture!

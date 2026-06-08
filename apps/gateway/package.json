@@ -1,0 +1,113 @@
+{
+  "name": "@desafiov3/gateway",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "targets": {
+      "docker-build": {
+        "executor": "@nx/docker:build",
+        "options": {
+          "dockerFile": "apps/gateway/Dockerfile",
+          "tags": [
+            "gateway:latest"
+          ]
+        }
+      },
+      "build": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "rspack build",
+          "args": [
+            "--node-env=production"
+          ],
+          "cwd": "apps/gateway"
+        },
+        "configurations": {
+          "development": {
+            "args": [
+              "--node-env=development"
+            ]
+          }
+        }
+      },
+      "prune-lockfile": {
+        "dependsOn": [
+          "build"
+        ],
+        "cache": true,
+        "executor": "@nx/js:prune-lockfile",
+        "outputs": [
+          "{workspaceRoot}/apps/gateway/dist/package.json",
+          "{workspaceRoot}/apps/gateway/dist/package-lock.json"
+        ],
+        "options": {
+          "buildTarget": "build"
+        }
+      },
+      "copy-workspace-modules": {
+        "dependsOn": [
+          "build"
+        ],
+        "cache": true,
+        "outputs": [
+          "{workspaceRoot}/apps/gateway/dist/workspace_modules"
+        ],
+        "executor": "@nx/js:copy-workspace-modules",
+        "options": {
+          "buildTarget": "build"
+        }
+      },
+      "prune": {
+        "dependsOn": [
+          "prune-lockfile",
+          "copy-workspace-modules"
+        ],
+        "executor": "nx:noop"
+      },
+      "serve": {
+        "continuous": true,
+        "executor": "@nx/js:node",
+        "defaultConfiguration": "development",
+        "dependsOn": [
+          "build"
+        ],
+        "options": {
+          "buildTarget": "@desafiov3/gateway:build",
+          "runBuildTargetDependencies": false
+        },
+        "configurations": {
+          "development": {
+            "buildTarget": "@desafiov3/gateway:build:development"
+          },
+          "production": {
+            "buildTarget": "@desafiov3/gateway:build:production"
+          }
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "@apollo/server": "^5.5.0",
+    "@as-integrations/express5": "^1.1.2",
+    "@desafiov3/auth": "workspace:*",
+    "@desafiov3/database": "workspace:*",
+    "@desafiov3/ai": "workspace:*",
+    "@nestjs/apollo": "^13.3.0",
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/graphql": "^13.3.0",
+    "@nestjs/mapped-types": "2.1.0",
+    "@nestjs/platform-express": "^11.0.0",
+    "graphql": "16.14.0",
+    "reflect-metadata": "^0.1.13",
+    "rxjs": "^7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@codegenie/serverless-express": "^5.0.0",
+    "@nestjs/testing": "^11.0.0",
+    "@thallesp/nestjs-better-auth": "^2.6.0",
+    "@types/aws-lambda": "8.10.161",
+    "express": "^5.2.1"
+  }
+}

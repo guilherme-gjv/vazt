@@ -1,0 +1,20 @@
+export const animatedTitleContent = {
+  baseText: 'O que há de novo\nno mundo ',
+  words: [
+    'dos Devs',
+    'da IA',
+    'do Cloud',
+    'do Hardware',
+    'do Marketing',
+    'do Backend',
+    'do Design',
+    'do CyberSecurity',
+    'de Mobile',
+    'de Dados',
+    'do DevOps',
+    'do Open Source',
+    'do Product Management',
+    'de QA & Testes',
+    'do Frontend',
+  ],
+};

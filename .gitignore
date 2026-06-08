@@ -43,8 +43,22 @@ Thumbs.db
 .claude/worktrees
 .claude/settings.local.json
 
+# Env
+.env
+!.env.example
+
+# Wordpress
+wordpress/wp-content/uploads/
+wordpress/wp-content/themes/
+wordpress/wp-content/plugins/*
+!wordpress/wp-content/plugins/custom-wp-graphql-acf/
+!wordpress/wp-content/plugins/custom-wp-graphql-acf/**
+
 # Next.js
 .next
 out
+.open-next
+next-env.d.ts
 
-test-output
+# sst
+.sst

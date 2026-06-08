@@ -1,0 +1,24 @@
+{
+  "name": "@desafiov3/mcp",
+  "private": true,
+  "version": "0.0.0",
+  "engines": {
+    "node": ">=18.0"
+  },
+  "scripts": {
+    "premcp:dev": "docker ps --filter ancestor=ghcr.io/apollographql/apollo-mcp-server:latest -q | xargs -r docker stop",
+    "mcp:dev": "rover dev --supergraph-config supergraph.yaml --mcp .apollo/mcp.local.yaml",
+    "mcp:gateway": "docker run --rm --network host -v \"$(pwd)/.apollo/mcp.local.yaml:/mcp.yaml\" -v \"$(pwd)/.apollo/operations:/operations\" ghcr.io/apollographql/apollo-mcp-server:latest /mcp.yaml"
+  },
+  "nx": {
+    "targets": {
+      "serve": {
+        "continuous": true,
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "docker ps --filter ancestor=ghcr.io/apollographql/apollo-mcp-server:latest -q | xargs -r docker stop && docker run --rm --network host --env-file .env -v \"$(pwd)/apps/mcp/.apollo/mcp.local.yaml:/mcp.yaml\" -v \"$(pwd)/apps/mcp/.apollo/operations:/operations\" ghcr.io/apollographql/apollo-mcp-server:latest /mcp.yaml"
+        }
+      }
+    }
+  }
+}
